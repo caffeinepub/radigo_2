@@ -1,0 +1,44 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-26T10:50:09.369Z",
+  "summary": "The diff implements most of the required changes across REQ-39 through REQ-43. Backend gender restriction removal, frontend CaptainRegister updates, actor readiness gating, Landing page copy updates, and RiderBooking female-only toggle are all addressed. However, there are some gaps that cannot be fully verified due to truncated diffs.",
+  "missing_requirements": [
+    {
+      "id": "REQ-41",
+      "requirement": "Verify that the `useRegisterCaptain` mutation in `frontend/src/hooks/useQueries.ts` uses the authenticated actor (not the anonymous actor) and that the actor reference is not stale or undefined at submission time.",
+      "reason": "The file summary for useQueries.ts mentions fixes for actor null-check errors using explicit typed parameters, but does not explicitly confirm that `useRegisterCaptain` uses the authenticated actor rather than the anonymous actor. The diff content for useQueries.ts is not shown in full, so it cannot be verified that the mutation's actor reference is the authenticated one.",
+      "evidence": [
+        "frontend-file-summaries.txt",
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "requirement": "The captain-matching logic in `backend/main.mo` must correctly reference the gender field on the updated `CaptainProfile` when `preferWomenCaptain` is true, ensuring only female captains are matched.",
+      "reason": "The backend/main.mo diff is truncated and does not show the captain-matching logic. While the CaptainProfile type now includes a gender field open to all genders, it cannot be confirmed from the diff that the matching logic for preferWomenCaptain=true still correctly filters by gender=#female on the updated type.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "A `backend/migration.mo` file was added with a stub migration module.",
+      "reason": "No requirement in the BuildRequest asked for a migration module or any data migration scaffolding. This is an additional file not requested.",
+      "evidence": [
+        "backend/migration.mo"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/CaptainRegister.tsx",
+    "frontend/src/pages/Landing.tsx",
+    "project_state.json"
+  ]
+}

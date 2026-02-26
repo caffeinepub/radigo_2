@@ -1,0 +1,72 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-in-frontend-src-pages-captainregister-tsx-update-the-captain-registration-form-to-remove-all-ui-copy-labels-or-restrictions-that-indicate-captain-registration-is-women-only-the-gender-field-on-the-registration-form-must-offer-male-female-and-other-as-selectable-options-remove-any-frontend-validation-that-blocks-male-users-from-proceeding-through-the-kyc-registration-flow",
+      "featureTitle": "In `frontend/src/pages/CaptainRegister.tsx`, update the captain registration form to remove all UI copy, labels, or restrictions that indicate captain registration is women-only. The gender field on the registration form must offer Male, Female, and Other as selectable options. Remove any frontend validation that blocks male users from proceeding through the KYC/registration flow.",
+      "files": [
+        "frontend/src/pages/CaptainRegister.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "qr-code@1.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0",
+        "camera@1.0.0"
+      ],
+      "testIds": [
+        "REQ-40"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-the-actor-not-found-error-that-appears-when-a-captain-submits-their-kyc-documents-on-frontend-src-pages-captainregister-tsx-the-root-cause-is-likely-that-the-authenticated-actor-is-not-yet-initialized-when-the-kyc-form-submission-mutation-is-called-ensure-the-actor-is-fully-initialized-before-the-kyc-registercaptain-mutation-is-fired-add-a-readiness-check-or-await-actor-initialization-before-allowing-form-submission-if-the-actor-is-not-ready-show-a-loading-state-rather-than-an-error-also-verify-that-the-useregistercaptain-mutation-in-frontend-src-hooks-usequeries-ts-uses-the-authenticated-actor-not-the-anonymous-actor-and-that-the-actor-reference-is-not-stale-or-undefined-at-submission-time",
+      "featureTitle": "Fix the 'actor not found' error that appears when a captain submits their KYC documents on `frontend/src/pages/CaptainRegister.tsx`. The root cause is likely that the authenticated actor is not yet initialized when the KYC form submission mutation is called. Ensure the actor is fully initialized before the KYC/registerCaptain mutation is fired — add a readiness check or await actor initialization before allowing form submission. If the actor is not ready, show a loading state rather than an error. Also verify that the `useRegisterCaptain` mutation in `frontend/src/hooks/useQueries.ts` uses the authenticated actor (not the anonymous actor) and that the actor reference is not stale or undefined at submission time.",
+      "files": [
+        "frontend/src/pages/CaptainRegister.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "qr-code@1.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0",
+        "camera@1.0.0"
+      ],
+      "testIds": [
+        "REQ-41"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-frontend-src-pages-landing-tsx-and-any-other-pages-or-components-that-contain-copy-describing-captains-as-women-only-or-women-first-change-all-such-references-to-state-that-both-men-and-women-can-become-radigo-captains-women-riders-retain-the-option-to-request-a-female-captain-for-added-safety",
+      "featureTitle": "Update `frontend/src/pages/Landing.tsx` and any other pages or components that contain copy describing captains as 'women only' or 'women first'. Change all such references to state that both men and women can become Radigo captains. Women riders retain the option to request a female captain for added safety.",
+      "files": [
+        "frontend/src/components/AppLayout.tsx",
+        "frontend/src/pages/Landing.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "qr-code@1.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0",
+        "camera@1.0.0"
+      ],
+      "testIds": [
+        "REQ-43"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

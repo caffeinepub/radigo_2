@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.75rem;
+
+        /* Radigo Brand: Saffron + Deep Teal */
+        --background: 0.98 0.005 80;
+        --foreground: 0.18 0.03 260;
+
+        --card: 1 0 0;
+        --card-foreground: 0.18 0.03 260;
+
+        --popover: 1 0 0;
+        --popover-foreground: 0.18 0.03 260;
+
+        /* Saffron primary */
+        --primary: 0.72 0.18 55;
+        --primary-foreground: 1 0 0;
+
+        /* Deep teal secondary */
+        --secondary: 0.42 0.1 195;
+        --secondary-foreground: 1 0 0;
+
+        --muted: 0.94 0.01 80;
+        --muted-foreground: 0.52 0.03 220;
+
+        --accent: 0.95 0.04 55;
+        --accent-foreground: 0.25 0.06 55;
+
+        --destructive: 0.58 0.22 25;
+        --destructive-foreground: 1 0 0;
+
+        --border: 0.88 0.02 80;
+        --input: 0.88 0.02 80;
+        --ring: 0.72 0.18 55;
+
+        --chart-1: 0.72 0.18 55;
+        --chart-2: 0.42 0.1 195;
+        --chart-3: 0.65 0.15 145;
+        --chart-4: 0.82 0.16 85;
+        --chart-5: 0.58 0.22 25;
+
+        --sidebar: 0.96 0.01 80;
+        --sidebar-foreground: 0.18 0.03 260;
+        --sidebar-primary: 0.72 0.18 55;
+        --sidebar-primary-foreground: 1 0 0;
+        --sidebar-accent: 0.95 0.04 55;
+        --sidebar-accent-foreground: 0.25 0.06 55;
+        --sidebar-border: 0.88 0.02 80;
+        --sidebar-ring: 0.72 0.18 55;
+
+        /* Custom tokens */
+        --saffron: 0.72 0.18 55;
+        --teal: 0.42 0.1 195;
+        --teal-light: 0.88 0.06 195;
+        --saffron-light: 0.95 0.06 55;
+        --sos-red: 0.55 0.24 25;
+    }
+
+    .dark {
+        --background: 0.14 0.02 260;
+        --foreground: 0.96 0.01 80;
+
+        --card: 0.19 0.03 260;
+        --card-foreground: 0.96 0.01 80;
+
+        --popover: 0.22 0.03 260;
+        --popover-foreground: 0.96 0.01 80;
+
+        --primary: 0.72 0.18 55;
+        --primary-foreground: 0.1 0.02 260;
+
+        --secondary: 0.52 0.12 195;
+        --secondary-foreground: 1 0 0;
+
+        --muted: 0.24 0.03 260;
+        --muted-foreground: 0.65 0.03 220;
+
+        --accent: 0.28 0.05 55;
+        --accent-foreground: 0.96 0.01 80;
+
+        --destructive: 0.65 0.22 25;
+        --destructive-foreground: 1 0 0;
+
+        --border: 1 0 0 / 10%;
+        --input: 1 0 0 / 15%;
+        --ring: 0.72 0.18 55;
+
+        --chart-1: 0.72 0.18 55;
+        --chart-2: 0.52 0.12 195;
+        --chart-3: 0.65 0.15 145;
+        --chart-4: 0.82 0.16 85;
+        --chart-5: 0.65 0.22 25;
+
+        --sidebar: 0.19 0.03 260;
+        --sidebar-foreground: 0.96 0.01 80;
+        --sidebar-primary: 0.72 0.18 55;
+        --sidebar-primary-foreground: 0.1 0.02 260;
+        --sidebar-accent: 0.28 0.05 55;
+        --sidebar-accent-foreground: 0.96 0.01 80;
+        --sidebar-border: 1 0 0 / 10%;
+        --sidebar-ring: 0.72 0.18 55;
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-display;
+    }
+}
+
+@layer components {
+    .radigo-card {
+        @apply bg-card rounded-2xl shadow-card border border-border p-6;
+    }
+
+    .radigo-btn-primary {
+        @apply bg-primary text-primary-foreground font-semibold rounded-xl px-6 py-3 hover:opacity-90 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .radigo-btn-secondary {
+        @apply bg-secondary text-secondary-foreground font-semibold rounded-xl px-6 py-3 hover:opacity-90 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .radigo-input {
+        @apply w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring transition-all;
+    }
+
+    .sos-pulse {
+        animation: sos-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes sos-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 oklch(0.55 0.24 25 / 0.7); }
+        50% { box-shadow: 0 0 0 16px oklch(0.55 0.24 25 / 0); }
+    }
+}

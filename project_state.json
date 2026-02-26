@@ -1,0 +1,495 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 23,
+  "summary": "Radigo – Safety-first bike taxi & auto app (like Ola/Uber/Rapido) launching in Kanpur. Both men and women can be riders AND captains (drivers). Women riders can choose to be matched only with women captains. Key features: ₹50 flat recharge for captains (100% earnings kept), document KYC (Aadhaar, PAN, photo, selfie), live GPS tracking, SOS emergency button, Google Maps integration, AI-generated QR code for payments, captain earnings dashboard, UPI withdrawals allowed only 7PM–10PM. Pricing: Bike – ₹20 for first 2km then ₹9/km; Auto – ₹30 for first 1.5km then ₹13/km. Fare distance is auto-calculated from pickup/drop locations (no manual km entry). An Admin Verification Panel is being built for reviewing and approving/rejecting captain KYC submissions.",
+  "architectural_notes": [
+    "App name: Radigo. Target city: Kanpur (geo-fenced launch).",
+    "Google Maps SDK used as default map/navigation provider.",
+    "Payment flow: AI QR code generated per captain for UPI collection; withdrawals restricted to 7PM–10PM window.",
+    "Riders can be any gender; women riders have an optional 'women captain only' preference toggle.",
+    "Fare distance is auto-calculated from Google Maps route (pickup→drop); no manual km entry by user.",
+    "Captain activation: ₹50 paid via platform QR code triggers automatic account activation (no manual admin approval needed).",
+    "Rider payments to captain QR are auto-locked until the 7PM–10PM IST withdrawal window; earnings are automatically reflected in the captain dashboard.",
+    "Platform UPI ID for captain activation payments: saxenabipul1@oksbi (Bipul Saxena). QR encodes upi://pay?pa=saxenabipul1@oksbi&pn=Radigo&am=50&cu=INR",
+    "Admin panel protected by a simple admin login; allows reviewing and approving/rejecting captain KYC documents (Aadhaar, PAN, selfie).",
+    "Captains can be any gender (male or female); women-only captain restriction has been removed. Women riders retain the option to prefer women captains only."
+  ],
+  "known_issues": [
+    "Admin panel still not showing captain data even after latest fix — possible permissions/authorization issue preventing `getAdminCaptainList` from returning data to the admin account.",
+    "Admin panel only showing Reject button — Approve button is missing for pending captain entries.",
+    "'Actor not found' error shown to captains when submitting KYC — likely an actor initialization or authentication issue in the frontend KYC submission flow."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-design-and-implement-a-bold-trustworthy-visual-theme-for-the-entire-app-use-warm-saffron-deep-teal-as-primary-brand-colors-with-clean-white-backgrounds-rounded-card-components-and-clear-sans-serif-typography-the-theme-should-feel-safe-empowering-and-modern-consistently-applied-across-all-screens-for-both-riders-and-captains",
+      "title": "Design and implement a bold, trustworthy visual theme for the entire app: use warm saffron/deep teal as primary brand colors with clean white backgrounds, rounded card components, and clear sans-serif typography. The theme should feel safe, empowering, and modern — consistently applied across all screens for both riders and captains.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-captain-onboarding-and-kyc-registration-flow-women-only-collect-full-name-mobile-number-aadhaar-card-number-pan-card-number-upload-of-aadhaar-photo-upload-of-pan-card-photo-and-a-selfie-photo-store-all-submitted-data-and-documents-in-the-backend-mark-the-captain-s-account-as-pending-verification-until-approved",
+      "title": "Build a captain onboarding and KYC registration flow (women only). Collect: full name, mobile number, Aadhaar card number, PAN card number, upload of Aadhaar photo, upload of PAN card photo, and a selfie photo. Store all submitted data and documents in the backend. Mark the captain's account as 'pending verification' until approved.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-50-flat-recharge-system-for-captains-a-captain-must-pay-50-one-time-or-periodic-activation-fee-to-become-active-and-eligible-to-receive-ride-requests-record-the-recharge-event-in-the-backend-a-captain-with-an-active-recharge-keeps-100-of-all-ride-earnings-the-platform-takes-no-commission",
+      "title": "Implement a ₹50 flat recharge system for captains. A captain must pay ₹50 (one-time or periodic activation fee) to become active and eligible to receive ride requests. Record the recharge event in the backend. A captain with an active recharge keeps 100% of all ride earnings — the platform takes no commission.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-dynamic-fare-estimation-engine-in-the-backend-bike-pricing-20-base-fare-covers-the-first-2-km-then-9-per-additional-km-auto-pricing-30-base-fare-covers-the-first-1-5-km-then-13-per-additional-km-expose-an-api-to-calculate-total-fare-given-vehicle-type-and-distance-in-km-display-the-estimated-fare-to-riders-before-booking-confirmation",
+      "title": "Build a dynamic fare estimation engine in the backend. Bike pricing: ₹20 base fare covers the first 2 km, then ₹9 per additional km. Auto pricing: ₹30 base fare covers the first 1.5 km, then ₹13 per additional km. Expose an API to calculate total fare given vehicle type and distance in km. Display the estimated fare to riders before booking confirmation.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-rider-facing-booking-flow-rider-enters-pickup-and-drop-location-using-an-embedded-google-maps-iframe-for-kanpur-selects-vehicle-type-bike-or-auto-sees-fare-estimate-and-confirms-the-booking-the-booking-is-stored-in-the-backend-with-status-searching-and-a-matching-available-captain-is-assigned",
+      "title": "Build a rider-facing booking flow: rider enters pickup and drop location (using an embedded Google Maps iframe for Kanpur), selects vehicle type (bike or auto), sees fare estimate, and confirms the booking. The booking is stored in the backend with status 'searching', and a matching available captain is assigned.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-live-gps-tracking-for-active-rides-the-rider-s-tracking-screen-shows-a-google-maps-embed-with-the-captain-s-simulated-reported-location-updating-in-real-time-polled-every-5-seconds-from-backend-the-captain-app-provides-a-button-to-update-their-current-location-coordinates-both-captain-and-rider-can-see-the-active-ride-status",
+      "title": "Implement live GPS tracking for active rides. The rider's tracking screen shows a Google Maps embed with the captain's simulated/reported location updating in real time (polled every 5 seconds from backend). The captain app provides a button to update their current location coordinates. Both captain and rider can see the active ride status.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-sos-emergency-button-prominently-on-the-rider-s-active-ride-screen-when-pressed-it-records-a-timestamped-sos-alert-in-the-backend-linked-to-the-rider-s-current-ride-and-displays-a-prominent-on-screen-emergency-alert-ui-with-a-message-like-sos-sent-help-is-on-the-way-and-shows-emergency-contact-number-112",
+      "title": "Add an SOS Emergency Button prominently on the rider's active ride screen. When pressed, it records a timestamped SOS alert in the backend linked to the rider's current ride, and displays a prominent on-screen emergency alert UI with a message like 'SOS sent – help is on the way' and shows emergency contact number 112.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-and-display-a-unique-payment-qr-code-for-each-captain-the-qr-code-encodes-the-captain-s-upi-id-and-name-for-riders-to-scan-and-pay-directly-display-this-qr-code-prominently-on-the-captain-s-dashboard-implement-qr-generation-using-a-qr-code-library-on-the-frontend-with-a-styled-branded-look-add-the-radigo-logo-or-brand-color-border-around-the-qr",
+      "title": "Generate and display a unique payment QR code for each captain. The QR code encodes the captain's UPI ID and name for riders to scan and pay directly. Display this QR code prominently on the captain's dashboard. Implement QR generation using a QR code library on the frontend with a styled, branded look (add the Radigo logo or brand color border around the QR).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-captain-earnings-dashboard-showing-total-lifetime-earnings-per-trip-earning-history-date-pickup-drop-fare-amount-vehicle-type-current-recharge-status-active-inactive-and-total-number-of-trips-completed-all-earnings-data-is-fetched-from-the-backend-and-displayed-in-a-clean-card-table-layout",
+      "title": "Build a Captain Earnings Dashboard showing: total lifetime earnings, per-trip earning history (date, pickup, drop, fare amount, vehicle type), current recharge status (active/inactive), and total number of trips completed. All earnings data is fetched from the backend and displayed in a clean card + table layout.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-upi-withdrawal-request-feature-for-captains-captains-can-submit-a-withdrawal-request-from-their-dashboard-by-entering-their-upi-id-and-withdrawal-amount-this-feature-is-only-available-between-7-00-pm-and-10-00-pm-ist-daily-outside-this-window-the-button-is-disabled-with-a-message-withdrawals-available-7pm-10pm-only-store-withdrawal-requests-in-the-backend-with-status-pending",
+      "title": "Implement a UPI withdrawal request feature for captains. Captains can submit a withdrawal request from their dashboard by entering their UPI ID and withdrawal amount. This feature is only available between 7:00 PM and 10:00 PM IST daily — outside this window, the button is disabled with a message 'Withdrawals available 7PM–10PM only'. Store withdrawal requests in the backend with status 'pending'.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-simple-rider-registration-and-login-system-riders-register-with-name-mobile-number-and-gender-implement-a-basic-session-auth-state-in-the-frontend-so-riders-and-captains-have-separate-authenticated-views",
+      "title": "Build a simple rider registration and login system. Riders register with name, mobile number, and gender. Implement a basic session/auth state in the frontend so riders and captains have separate authenticated views.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-restrict-all-service-area-references-map-embeds-and-onboarding-copy-to-kanpur-uttar-pradesh-display-currently-serving-kanpur-across-relevant-screens-all-google-maps-embeds-should-default-to-kanpur-city-center-coordinates-26-4499-n-80-3319-e",
+      "title": "Restrict all service area references, map embeds, and onboarding copy to Kanpur, Uttar Pradesh. Display 'Currently serving Kanpur' across relevant screens. All Google Maps embeds should default to Kanpur city center coordinates (26.4499° N, 80.3319° E).",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-rider-registration-and-the-rider-profile-data-model-to-accept-all-genders-men-and-women-replace-any-gender-field-that-was-restricted-to-female-only-with-an-open-choice-male-female-other-update-the-backend-riderprofile-type-and-any-validation-guards-that-previously-blocked-male-riders-from-registering",
+      "title": "Update rider registration and the rider profile data model to accept all genders (men and women). Replace any gender field that was restricted to female-only with an open choice (Male / Female / Other). Update the backend RiderProfile type and any validation guards that previously blocked male riders from registering.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-prefer-women-captain-only-toggle-checkbox-on-the-rider-booking-flow-riderbooking-page-when-a-female-rider-enables-this-preference-the-captain-matching-logic-in-the-backend-should-only-assign-a-female-captain-to-that-trip-male-riders-should-not-see-this-preference-option-store-the-preference-flag-on-the-trip-record-in-the-backend-and-respect-it-during-captain-assignment",
+      "title": "Add a 'Prefer women captain only' toggle/checkbox on the rider booking flow (RiderBooking page). When a female rider enables this preference, the captain-matching logic in the backend should only assign a female captain to that trip. Male riders should not see this preference option. Store the preference flag on the Trip record in the backend and respect it during captain assignment.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-remove-the-manual-distance-km-input-field-from-the-rider-booking-form-riderbooking-page-instead-automatically-estimate-the-distance-between-the-entered-pickup-and-drop-locations-use-a-simple-straight-line-haversine-distance-calculation-on-the-frontend-based-on-the-coordinates-of-the-pickup-and-drop-locations-or-derive-a-reasonable-estimate-from-the-location-names-the-calculated-distance-should-be-used-silently-to-compute-the-fare-it-should-not-be-displayed-as-an-editable-field-the-fare-estimate-shown-to-the-rider-must-still-be-calculated-using-the-existing-fare-engine",
+      "title": "Remove the manual distance/km input field from the rider booking form (RiderBooking page). Instead, automatically estimate the distance between the entered pickup and drop locations. Use a simple straight-line (Haversine) distance calculation on the frontend based on the coordinates of the pickup and drop locations, or derive a reasonable estimate from the location names. The calculated distance should be used silently to compute the fare — it should not be displayed as an editable field. The fare estimate shown to the rider must still be calculated using the existing fare engine.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-landing-page-frontend-src-pages-landing-tsx-and-any-other-marketing-onboarding-copy-that-describes-radigo-as-a-women-only-or-women-first-rider-platform-change-the-messaging-to-reflect-that-all-riders-men-and-women-are-welcome-while-women-riders-have-the-added-safety-feature-of-choosing-women-captains-captains-remain-women-only",
+      "title": "Update the Landing page (frontend/src/pages/Landing.tsx) and any other marketing/onboarding copy that describes Radigo as a 'women-only' or 'women-first' rider platform. Change the messaging to reflect that all riders (men and women) are welcome, while women riders have the added safety feature of choosing women captains. Captains remain women-only.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-platform-level-50-activation-qr-code-screen-on-the-captain-dashboard-display-a-static-radigo-upi-qr-code-encoding-a-fixed-radigo-upi-id-that-captains-must-scan-and-pay-50-to-activate-their-account-after-payment-the-captain-can-tap-a-i-have-paid-50-confirmation-button-which-triggers-a-backend-call-to-record-the-recharge-event-and-set-the-captain-s-status-to-active-this-replaces-or-supplements-any-existing-manual-recharge-button-the-qr-code-must-be-visually-prominent-with-a-saffron-teal-branded-border-and-instructions-scan-pay-50-to-activate-your-captain-id",
+      "title": "Add a platform-level ₹50 activation QR code screen on the Captain Dashboard. Display a static Radigo UPI QR code (encoding a fixed Radigo UPI ID) that captains must scan and pay ₹50 to activate their account. After payment, the captain can tap a 'I have paid ₹50' confirmation button which triggers a backend call to record the recharge event and set the captain's status to active. This replaces or supplements any existing manual recharge button. The QR code must be visually prominent with a saffron/teal branded border and instructions: 'Scan & Pay ₹50 to Activate Your Captain ID'.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-when-a-rider-completes-a-trip-and-pays-the-captain-via-the-captain-s-upi-qr-code-automatically-record-that-payment-as-an-earning-entry-on-the-captain-s-dashboard-the-earning-entry-must-include-trip-id-rider-name-fare-amount-vehicle-type-pickup-and-drop-locations-and-timestamp-this-earning-must-be-stored-in-the-backend-and-reflected-in-the-captain-s-earnings-dashboard-immediately-after-the-trip-is-marked-as-completed",
+      "title": "When a rider completes a trip and pays the captain via the captain's UPI QR code, automatically record that payment as an earning entry on the captain's dashboard. The earning entry must include: trip ID, rider name, fare amount, vehicle type, pickup and drop locations, and timestamp. This earning must be stored in the backend and reflected in the captain's earnings dashboard immediately after the trip is marked as completed.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-enforce-that-captain-earnings-ride-payments-received-are-locked-for-withdrawal-outside-the-7-00-pm-10-00-pm-ist-daily-window-outside-this-window-show-a-clear-locked-state-on-the-earnings-withdrawal-section-of-the-captain-dashboard-with-the-message-earnings-withdrawal-locked-available-daily-7pm-10pm-ist-the-withdrawal-form-captainwithdrawalform-must-remain-disabled-outside-this-window-this-behavior-already-exists-for-withdrawals-but-must-also-visually-communicate-the-locked-earnings-state-on-the-earnings-summary-card",
+      "title": "Enforce that captain earnings (ride payments received) are locked for withdrawal outside the 7:00 PM – 10:00 PM IST daily window. Outside this window, show a clear locked state on the earnings/withdrawal section of the Captain Dashboard with the message: 'Earnings withdrawal locked — available daily 7PM–10PM IST'. The withdrawal form (CaptainWithdrawalForm) must remain disabled outside this window. This behavior already exists for withdrawals but must also visually communicate the locked earnings state on the earnings summary card.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-captain-motivation-gamification-panel-on-the-captain-dashboard-this-panel-shows-progress-milestones-and-encouragement-messages-to-motivate-captains-to-complete-more-rides-include-1-total-km-driven-with-a-milestone-indicator-e-g-you-ve-completed-x-km-reach-50-km-for-a-top-driver-badge-2-positive-reviews-count-with-a-message-e-g-x-happy-riders-rated-you-5-stars-3-an-earnings-potential-message-e-g-complete-10-more-rides-this-week-to-maximize-your-earnings-and-4-a-visual-progress-bar-toward-the-next-milestone-50-km-100-km-200-km-all-data-total-km-review-count-must-be-derived-from-existing-trip-history-records-stored-in-the-backend",
+      "title": "Add a Captain Motivation & Gamification panel on the Captain Dashboard. This panel shows progress milestones and encouragement messages to motivate captains to complete more rides. Include: (1) Total KM driven with a milestone indicator (e.g., 'You've completed X km — reach 50 km for a top driver badge!'), (2) Positive reviews count with a message (e.g., 'X happy riders rated you 5 stars!'), (3) An earnings potential message (e.g., 'Complete 10 more rides this week to maximize your earnings!'), and (4) A visual progress bar toward the next milestone (50 km, 100 km, 200 km). All data (total km, review count) must be derived from existing trip history records stored in the backend.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-integrate-google-maps-places-autocomplete-api-restricted-to-kanpur-uttar-pradesh-region-for-the-pickup-and-drop-location-input-fields-on-the-riderbooking-page-when-the-rider-starts-typing-a-location-a-dropdown-of-matching-kanpur-area-places-appears-selecting-a-suggestion-auto-fills-the-input-and-provides-the-latitude-longitude-coordinates-for-haversine-distance-calculation-also-update-all-google-maps-iframe-embeds-across-the-app-rideractiveride-captainactiveride-riderbooking-to-use-the-google-maps-embed-api-with-the-existing-kanpur-default-coordinates-26-4499-n-80-3319-e-use-the-api-key-already-in-use-in-the-project-or-prompt-for-one-via-an-environment-variable-vite-google-maps-api-key",
+      "title": "Integrate Google Maps Places Autocomplete API (restricted to Kanpur, Uttar Pradesh region) for the pickup and drop location input fields on the RiderBooking page. When the rider starts typing a location, a dropdown of matching Kanpur-area places appears. Selecting a suggestion auto-fills the input and provides the latitude/longitude coordinates for Haversine distance calculation. Also update all Google Maps iframe embeds across the app (RiderActiveRide, CaptainActiveRide, RiderBooking) to use the Google Maps Embed API with the existing Kanpur default coordinates (26.4499° N, 80.3319° E). Use the API key already in use in the project or prompt for one via an environment variable `VITE_GOOGLE_MAPS_API_KEY`.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-on-the-captain-dashboard-generate-the-platform-level-50-activation-qr-code-using-the-fixed-radigo-upi-id-saxenabipul1-oksbi-the-qr-code-must-encode-the-upi-deep-link-upi-pay-pa-saxenabipul1-oksbi-pn-radigo-am-50-cu-inr-so-that-captains-scan-it-and-pay-exactly-50-to-activate-their-account-the-payee-name-displayed-beneath-the-qr-must-read-radigo-and-the-upi-id-shown-must-be-saxenabipul1-oksbi-the-qr-must-be-generated-on-the-frontend-using-the-existing-qrious-library-already-loaded-via-cdn-in-index-html-and-rendered-with-the-existing-saffron-teal-branded-border-and-the-instruction-text-scan-pay-50-to-activate-your-captain-id-the-i-have-paid-50-confirmation-button-must-remain-wired-to-the-backend-recharge-mutation-that-sets-the-captain-s-status-to-active",
+      "title": "On the Captain Dashboard, generate the platform-level ₹50 activation QR code using the fixed Radigo UPI ID `saxenabipul1@oksbi`. The QR code must encode the UPI deep-link `upi://pay?pa=saxenabipul1@oksbi&pn=Radigo&am=50&cu=INR` so that captains scan it and pay exactly ₹50 to activate their account. The payee name displayed beneath the QR must read 'Radigo' and the UPI ID shown must be `saxenabipul1@oksbi`. The QR must be generated on the frontend using the existing QRious library (already loaded via CDN in index.html) and rendered with the existing saffron/teal branded border and the instruction text 'Scan & Pay ₹50 to Activate Your Captain ID'. The 'I have paid ₹50' confirmation button must remain wired to the backend recharge mutation that sets the captain's status to active.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-new-frontend-page-frontend-src-pages-adminpanel-tsx-this-page-must-be-accessible-via-the-route-admin-it-must-include-a-simple-admin-login-screen-password-input-e-g-hardcoded-admin-password-checked-on-the-frontend-that-gates-access-to-the-panel-once-authenticated-display-a-list-of-all-captain-applications-fetched-from-getadmincaptainlist-each-entry-must-show-captain-full-name-mobile-number-aadhaar-number-pan-number-verification-status-badge-pending-verified-rejected-and-clickable-thumbnail-previews-of-their-aadhaar-photo-pan-card-photo-and-selfie-rendered-from-stored-blob-data-as-base64-image-previews-each-pending-captain-row-must-have-approve-and-reject-buttons-the-reject-button-must-open-a-small-modal-or-inline-input-for-the-admin-to-enter-a-rejection-reason-before-confirming-approved-rejected-entries-must-update-status-immediately-in-the-ui-after-the-backend-call-resolves",
+      "title": "Create a new frontend page `frontend/src/pages/AdminPanel.tsx`. This page must be accessible via the route `/admin`. It must include a simple admin login screen (password input, e.g., hardcoded admin password checked on the frontend) that gates access to the panel. Once authenticated, display a list of all captain applications fetched from `getAdminCaptainList`. Each entry must show: captain full name, mobile number, Aadhaar number, PAN number, verification status badge (Pending / Verified / Rejected), and clickable thumbnail previews of their Aadhaar photo, PAN card photo, and selfie (rendered from stored blob data as base64 image previews). Each pending captain row must have Approve and Reject buttons. The Reject button must open a small modal or inline input for the admin to enter a rejection reason before confirming. Approved/rejected entries must update status immediately in the UI after the backend call resolves.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-the-admin-route-to-frontend-src-app-tsx-pointing-to-the-new-adminpanel-page-the-admin-route-must-not-be-wrapped-in-protectedroute-it-uses-its-own-password-based-gate-add-a-discreet-admin-link-or-entry-point-it-does-not-need-to-appear-in-the-main-navigation-header-but-must-be-reachable-by-direct-url",
+      "title": "Add the `/admin` route to `frontend/src/App.tsx` pointing to the new `AdminPanel` page. The admin route must NOT be wrapped in `ProtectedRoute` (it uses its own password-based gate). Add a discreet 'Admin' link or entry point — it does not need to appear in the main navigation header but must be reachable by direct URL.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-components-adminlogingate-tsx-update-the-hardcoded-admin-password-to-rohit-123-the-login-gate-must-accept-exactly-this-password-and-reject-all-others-displaying-an-error-message-on-incorrect-entry",
+      "title": "In `frontend/src/components/AdminLoginGate.tsx`, update the hardcoded admin password to `rohit@123`. The login gate must accept exactly this password and reject all others, displaying an error message on incorrect entry.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-admin-panel-page-frontend-src-pages-adminpanel-tsx-and-its-associated-query-hook-in-frontend-src-hooks-usequeries-ts-to-correctly-call-getadmincaptainlist-handle-the-response-shape-and-render-all-returned-captain-entries-in-the-list-ensure-the-query-is-not-accidentally-filtered-to-an-empty-result-set-on-the-frontend-and-that-the-data-mapping-from-backend-response-to-ui-rows-correctly-handles-all-captain-records-regardless-of-verification-status",
+      "title": "Fix the Admin Panel page (`frontend/src/pages/AdminPanel.tsx`) and its associated query hook in `frontend/src/hooks/useQueries.ts` to correctly call `getAdminCaptainList`, handle the response shape, and render all returned captain entries in the list. Ensure the query is not accidentally filtered to an empty result set on the frontend, and that the data mapping from backend response to UI rows correctly handles all captain records regardless of verification status.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-hooks-usequeries-ts-update-the-useadmincaptainlist-query-or-equivalent-hook-calling-getadmincaptainlist-to-use-the-anonymous-actor-not-the-authenticated-internet-identity-actor-so-that-the-admin-panel-can-fetch-captain-data-without-requiring-the-admin-user-to-be-logged-in-via-internet-identity-the-admin-panel-is-protected-by-its-own-password-gate-adminlogingate-and-must-not-depend-on-internet-identity-authentication-to-load-data",
+      "title": "In `frontend/src/hooks/useQueries.ts`, update the `useAdminCaptainList` query (or equivalent hook calling `getAdminCaptainList`) to use the anonymous actor (not the authenticated Internet Identity actor) so that the admin panel can fetch captain data without requiring the admin user to be logged in via Internet Identity. The admin panel is protected by its own password gate (`AdminLoginGate`) and must not depend on Internet Identity authentication to load data.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-adminpanel-tsx-add-a-visible-diagnostic-message-or-loading-error-state-so-that-if-getadmincaptainlist-returns-an-empty-array-or-an-error-the-admin-sees-a-clear-message-e-g-no-captain-records-found-check-backend-connection-rather-than-a-blank-panel-this-helps-distinguish-between-a-data-fetch-failure-and-genuinely-empty-data",
+      "title": "In `frontend/src/pages/AdminPanel.tsx`, add a visible diagnostic message or loading/error state so that if `getAdminCaptainList` returns an empty array or an error, the admin sees a clear message (e.g., 'No captain records found — check backend connection') rather than a blank panel. This helps distinguish between a data-fetch failure and genuinely empty data.",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-adminpanel-tsx-add-an-approve-button-alongside-the-existing-reject-button-for-each-captain-entry-that-has-a-pending-verification-status-the-approve-button-must-be-visually-distinct-use-the-saffron-teal-brand-color-and-labeled-approve-clicking-it-must-call-the-adminapprovecaptain-backend-mutation-for-that-captain-after-the-backend-call-resolves-successfully-the-captain-s-status-badge-in-the-admin-list-must-immediately-update-to-verified-in-the-ui-without-requiring-a-full-page-reload",
+      "title": "In `frontend/src/pages/AdminPanel.tsx`, add an 'Approve' button alongside the existing 'Reject' button for each captain entry that has a 'pending' verification status. The Approve button must be visually distinct (use the saffron/teal brand color) and labeled 'Approve'. Clicking it must call the `adminApproveCaptain` backend mutation for that captain. After the backend call resolves successfully, the captain's status badge in the admin list must immediately update to 'Verified' in the UI without requiring a full page reload.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-captaindashboard-tsx-gate-access-to-the-full-captain-dashboard-including-ride-requests-qr-payment-earnings-and-the-50-activation-qr-screen-behind-the-captain-s-verification-status-if-the-captain-s-verification-status-is-pending-display-a-message-your-account-is-under-review-you-will-be-notified-once-approved-by-the-admin-if-the-captain-s-verification-status-is-rejected-display-the-rejection-reason-with-a-message-your-application-was-rejected-reason-rejection-reason-please-contact-support-if-the-captain-s-verification-status-is-verified-but-the-recharge-is-not-active-show-the-50-activation-qr-screen-so-the-captain-can-pay-and-activate-only-when-verified-and-recharge-is-active-should-the-full-dashboard-be-accessible",
+      "title": "In `frontend/src/pages/CaptainDashboard.tsx`, gate access to the full captain dashboard (including ride requests, QR payment, earnings, and the ₹50 activation QR screen) behind the captain's verification status. If the captain's verification status is `#pending`, display a message: 'Your account is under review. You will be notified once approved by the admin.' If the captain's verification status is `#rejected`, display the rejection reason with a message: 'Your application was rejected. Reason: [rejection reason]. Please contact support.' If the captain's verification status is `#verified` but the recharge is not active, show the ₹50 activation QR screen so the captain can pay and activate. Only when `#verified` AND recharge is active should the full dashboard be accessible.",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-adminpanel-tsx-ensure-both-the-approve-and-reject-buttons-are-rendered-for-every-captain-entry-with-a-pending-verification-status-the-approve-button-must-be-styled-with-a-green-background-e-g-tailwind-bg-green-500-hover-bg-green-600-text-white-and-labeled-approve-the-reject-button-must-be-styled-with-a-red-background-e-g-tailwind-bg-red-500-hover-bg-red-600-text-white-and-labeled-reject-both-buttons-must-be-visible-side-by-side-in-each-pending-captain-s-row-card",
+      "title": "In `frontend/src/pages/AdminPanel.tsx`, ensure both the Approve and Reject buttons are rendered for every captain entry with a 'pending' verification status. The Approve button must be styled with a green background (e.g., Tailwind `bg-green-500 hover:bg-green-600 text-white`) and labeled 'Approve'. The Reject button must be styled with a red background (e.g., Tailwind `bg-red-500 hover:bg-red-600 text-white`) and labeled 'Reject'. Both buttons must be visible side by side in each pending captain's row/card.",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-adminpanel-tsx-wire-the-green-approve-button-to-call-the-adminapprovecaptain-backend-mutation-for-the-corresponding-captain-on-successful-mutation-response-immediately-update-that-captain-s-status-badge-in-the-ui-to-verified-without-a-full-page-reload-display-a-brief-success-toast-or-inline-message-confirming-the-action",
+      "title": "In `frontend/src/pages/AdminPanel.tsx`, wire the green Approve button to call the `adminApproveCaptain` backend mutation for the corresponding captain. On successful mutation response, immediately update that captain's status badge in the UI to 'Verified' without a full page reload. Display a brief success toast or inline message confirming the action.",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-adminpanel-tsx-wire-the-red-reject-button-to-open-the-existing-rejectreasonmodal-or-inline-rejection-reason-input-for-the-corresponding-captain-after-the-admin-enters-a-rejection-reason-and-confirms-call-the-adminrejectcaptain-backend-mutation-on-successful-response-immediately-update-that-captain-s-status-badge-in-the-ui-to-rejected-and-display-the-stored-rejection-reason-the-approve-and-reject-buttons-must-disappear-for-that-entry-after-rejection",
+      "title": "In `frontend/src/pages/AdminPanel.tsx`, wire the red Reject button to open the existing `RejectReasonModal` (or inline rejection reason input) for the corresponding captain. After the admin enters a rejection reason and confirms, call the `adminRejectCaptain` backend mutation. On successful response, immediately update that captain's status badge in the UI to 'Rejected' and display the stored rejection reason. The Approve and Reject buttons must disappear for that entry after rejection.",
+      "reqIds": [
+        "REQ-37"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-frontend-src-pages-captainregister-tsx-update-the-captain-registration-form-to-remove-all-ui-copy-labels-or-restrictions-that-indicate-captain-registration-is-women-only-the-gender-field-on-the-registration-form-must-offer-male-female-and-other-as-selectable-options-remove-any-frontend-validation-that-blocks-male-users-from-proceeding-through-the-kyc-registration-flow",
+      "title": "In `frontend/src/pages/CaptainRegister.tsx`, update the captain registration form to remove all UI copy, labels, or restrictions that indicate captain registration is women-only. The gender field on the registration form must offer Male, Female, and Other as selectable options. Remove any frontend validation that blocks male users from proceeding through the KYC/registration flow.",
+      "reqIds": [
+        "REQ-40"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-actor-not-found-error-that-appears-when-a-captain-submits-their-kyc-documents-on-frontend-src-pages-captainregister-tsx-the-root-cause-is-likely-that-the-authenticated-actor-is-not-yet-initialized-when-the-kyc-form-submission-mutation-is-called-ensure-the-actor-is-fully-initialized-before-the-kyc-registercaptain-mutation-is-fired-add-a-readiness-check-or-await-actor-initialization-before-allowing-form-submission-if-the-actor-is-not-ready-show-a-loading-state-rather-than-an-error-also-verify-that-the-useregistercaptain-mutation-in-frontend-src-hooks-usequeries-ts-uses-the-authenticated-actor-not-the-anonymous-actor-and-that-the-actor-reference-is-not-stale-or-undefined-at-submission-time",
+      "title": "Fix the 'actor not found' error that appears when a captain submits their KYC documents on `frontend/src/pages/CaptainRegister.tsx`. The root cause is likely that the authenticated actor is not yet initialized when the KYC form submission mutation is called. Ensure the actor is fully initialized before the KYC/registerCaptain mutation is fired — add a readiness check or await actor initialization before allowing form submission. If the actor is not ready, show a loading state rather than an error. Also verify that the `useRegisterCaptain` mutation in `frontend/src/hooks/useQueries.ts` uses the authenticated actor (not the anonymous actor) and that the actor reference is not stale or undefined at submission time.",
+      "reqIds": [
+        "REQ-41"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-frontend-src-pages-landing-tsx-and-any-other-pages-or-components-that-contain-copy-describing-captains-as-women-only-or-women-first-change-all-such-references-to-state-that-both-men-and-women-can-become-radigo-captains-women-riders-retain-the-option-to-request-a-female-captain-for-added-safety",
+      "title": "Update `frontend/src/pages/Landing.tsx` and any other pages or components that contain copy describing captains as 'women only' or 'women first'. Change all such references to state that both men and women can become Radigo captains. Women riders retain the option to request a female captain for added safety.",
+      "reqIds": [
+        "REQ-43"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Women-only captain onboarding with KYC (Aadhaar, PAN, mobile, name, document photo, selfie)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "₹50 flat recharge system for captains to activate/stay active; captains keep 100% of their earnings",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Live GPS tracking for rider safety using Google Maps",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "SOS emergency button on the rider app for immediate help",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Dynamic fare engine: Bike ₹20/2km then ₹9/km; Auto ₹30/1.5km then ₹13/km",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "AI-generated QR code for captains to accept payments from riders",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Captain earnings dashboard showing all trip earnings and payment history",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "UPI withdrawal feature for captains, available only between 7PM–10PM daily",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Rider app with booking flow, live tracking, fare estimate, and SOS button",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Service area restricted to Kanpur for initial launch",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Open rider registration to both men and women; women riders get an option to prefer women captains only",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Auto-calculate distance from pickup and drop locations for fare estimation — remove manual km input field",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Captain activation via QR code payment: captain pays ₹50 on the platform QR, ID activates automatically; earnings from riders locked until 7PM–10PM withdrawal window; earnings auto-submitted to dashboard",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Captain motivation/gamification panel: show progress milestones like '50 km completed', good reviews count, and incentive messages to encourage more rides",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Use Google Maps API for live local location search and map display scoped to Kanpur",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Admin Verification Panel: list all pending captain KYC applications, view uploaded Aadhaar/PAN/selfie documents, and approve or reject each captain with a protected admin login",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Add a backend admin role and protected admin functions. Implement a hardcoded admin principal or a simple admin password/token mechanism. Expose backend query functions: `getAdminCaptainList` (returns all captain profiles with KYC status, uploaded document blobs, and contact info) and update functions: `adminApproveCaptain(captainId)` and `adminRejectCaptain(captainId, reason)`. `adminApproveCaptain` must set the captain's KYC/verification status to `#verified` and `adminRejectCaptain` must set it to `#rejected` and store the rejection reason.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Set admin panel password to rohit@123 in AdminPanel.tsx",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Audit and fix the `getAdminCaptainList` backend query in `backend/main.mo` to ensure it correctly iterates over the captain profile store and returns ALL registered captain profiles, including those in 'pending' verification status. Verify that the captain registration flow (`registerCaptain`) stores data into the same map that `getAdminCaptainList` reads from, and that no filtering silently excludes newly registered captains.",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "In `backend/main.mo`, remove or relax any caller-identity authorization guard on the `getAdminCaptainList` query function so that it returns all captain profiles regardless of who calls it. The function must not filter results based on the caller's principal. Ensure it iterates over the same stable map that `registerCaptain` writes to and returns every entry, including those with `#pending`, `#verified`, and `#rejected` verification statuses.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Admin panel: show both Approve and Reject buttons for each pending captain. When admin approves (passes) a captain, the captain is prompted to pay ₹50 to activate their ID and then gains access to the captain dashboard.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "In `backend/main.mo`, ensure `adminApproveCaptain` sets the captain's verification status to `#verified`. When a captain's status is set to `#verified`, their account must NOT be automatically activated for rides — activation still requires a separate ₹50 recharge payment. The captain's `isActive` or recharge flag must remain `false` until they complete the ₹50 UPI payment and tap 'I have paid ₹50' on their dashboard. This ensures the approval flow and the recharge/activation flow remain two distinct steps.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-27",
+      "summary": "In `backend/main.mo`, verify that both `adminApproveCaptain` and `adminRejectCaptain` update functions are correctly implemented and publicly callable. `adminApproveCaptain(captainId)` must set the captain's verification status to `#verified` (without changing the recharge/activation flag). `adminRejectCaptain(captainId, reason)` must set the verification status to `#rejected` and persist the rejection reason string on the captain's record. Both functions must return a result that the frontend mutation hooks can handle.",
+      "reqIds": [
+        "REQ-38"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Open captain registration to both men and women — remove the women-only restriction on captain onboarding. Update backend CaptainProfile data model, registration validation, and any frontend copy/guards that restrict captain registration to females only.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-29",
+      "summary": "Fix 'actor not found' error that appears when a captain submits their KYC documents. Investigate and resolve the actor initialization/authentication issue in the frontend KYC submission flow.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-30",
+      "summary": "In `backend/main.mo`, remove the women-only gender restriction from the captain registration flow. Update the `CaptainProfile` data type and `registerCaptain` function to accept all genders (Male, Female, Other) — any guard or validation that rejects male captains must be removed. The gender field must remain on the profile record but must not be used to block registration.",
+      "reqIds": [
+        "REQ-39"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-33",
+      "summary": "Ensure the 'Prefer women captain only' toggle on `frontend/src/pages/RiderBooking.tsx` is only shown to riders whose registered gender is Female. Male and Other-gender riders must not see this option. The captain-matching logic in `backend/main.mo` must still enforce that when the `preferWomenCaptain` flag is `true` on a trip, only captains with gender Female are matched — this matching logic must now correctly reference the gender field on the updated `CaptainProfile` (which now allows all genders).",
+      "reqIds": [
+        "REQ-42"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Radigo",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

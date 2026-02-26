@@ -1,0 +1,82 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-26T10:50:09.374Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 5,
+    "implemented": 3,
+    "items": [
+      {
+        "id": "REQ-39",
+        "summary": "In `backend/main.mo`, remove the women-only gender restriction from the captain registration flow. Update the `CaptainProfile` data type and `registerCaptain` function to accept all genders (Male, Female, Other) — any guard or validation that rejects male captains must be removed. The gender field must remain on the profile record but must not be used to block registration.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-40",
+        "summary": "In `frontend/src/pages/CaptainRegister.tsx`, update the captain registration form to remove all UI copy, labels, or restrictions that indicate captain registration is women-only. The gender field on the registration form must offer Male, Female, and Other as selectable options. Remove any frontend validation that blocks male users from proceeding through the KYC/registration flow.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/CaptainRegister.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/CaptainRegister.tsx"
+        ]
+      },
+      {
+        "id": "REQ-41",
+        "summary": "Fix the 'actor not found' error that appears when a captain submits their KYC documents on `frontend/src/pages/CaptainRegister.tsx`. The root cause is likely that the authenticated actor is not yet initialized when the KYC form submission mutation is called. Ensure the actor is fully initialized before the KYC/registerCaptain mutation is fired — add a readiness check or await actor initialization before allowing form submission. If the actor is not ready, show a loading state rather than an error. Also verify that the `useRegisterCaptain` mutation in `frontend/src/hooks/useQueries.ts` uses the authenticated actor (not the anonymous actor) and that the actor reference is not stale or undefined at submission time.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/CaptainRegister.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/CaptainRegister.tsx"
+        ]
+      },
+      {
+        "id": "REQ-42",
+        "summary": "Ensure the 'Prefer women captain only' toggle on `frontend/src/pages/RiderBooking.tsx` is only shown to riders whose registered gender is Female. Male and Other-gender riders must not see this option. The captain-matching logic in `backend/main.mo` must still enforce that when the `preferWomenCaptain` flag is `true` on a trip, only captains with gender Female are matched — this matching logic must now correctly reference the gender field on the updated `CaptainProfile` (which now allows all genders).",
+        "status": "missing",
+        "plannedFiles": [
+          "frontend/src/pages/RiderBooking.tsx"
+        ],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-43",
+        "summary": "Update `frontend/src/pages/Landing.tsx` and any other pages or components that contain copy describing captains as 'women only' or 'women first'. Change all such references to state that both men and women can become Radigo captains. Women riders retain the option to request a female captain for added safety.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Landing.tsx",
+          "frontend/src/components/AppLayout.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Landing.tsx",
+          "frontend/src/components/AppLayout.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/CaptainRegister.tsx",
+    "frontend/src/pages/Landing.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

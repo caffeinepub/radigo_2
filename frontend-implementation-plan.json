@@ -1,0 +1,86 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Open captain registration to all genders and fix KYC actor-not-found error",
+  "requirements": [
+    {
+      "id": "REQ-40",
+      "summary": "Remove women-only captain registration restrictions from the frontend and support all genders (Male, Female, Other) in the captain registration form",
+      "acceptanceCriteria": [
+        "The CaptainRegister page no longer displays 'women only' or equivalent restrictive copy.",
+        "The gender dropdown/selector includes Male, Female, and Other options.",
+        "A male user can complete all steps of the captain registration form without any gender-based block.",
+        "Page heading, subheading, and instructional copy do not reference gender restrictions for captains."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/CaptainRegister.tsx",
+          "operation": "modify",
+          "description": "Remove all women-only UI copy, labels, and instructional text from the captain registration page. Update the gender field dropdown to include Male, Female, and Other as selectable options. Remove any frontend validation logic that blocks male users from proceeding through the registration flow. Ensure the page heading, subheading, and form instructions are gender-neutral and do not reference women-only restrictions. Verify that the gender field value is correctly passed to the backend registerCaptain mutation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-41",
+      "summary": "Fix the 'actor not found' error during KYC submission by ensuring the authenticated actor is fully initialized before allowing form submission",
+      "acceptanceCriteria": [
+        "Submitting the KYC form no longer throws or displays an 'actor not found' error.",
+        "If the actor is still initializing when the user reaches the final KYC submission step, a loading spinner or 'Connecting…' message is shown and submission is deferred until the actor is ready.",
+        "The `useRegisterCaptain` mutation correctly uses the authenticated actor.",
+        "After successful KYC submission, the captain's profile is stored in the backend and status is set to `#pending`.",
+        "The fix works for both male and female captains."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/CaptainRegister.tsx",
+          "operation": "modify",
+          "description": "Add actor readiness checks before enabling the final KYC form submission. Use the `isFetching` state from the `useActor` hook to determine if the actor is still initializing. Disable the submit button and show a loading spinner or 'Connecting to network…' message while `isFetching` is true. Ensure the form submission is deferred until the authenticated actor is fully available. Add error boundary handling to catch and display actor initialization failures gracefully. Verify that the `useRegisterCaptain` mutation receives a valid authenticated actor reference before execution."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Review the `useRegisterCaptain` mutation hook to ensure it correctly checks for actor availability before executing the mutation. Add a guard condition that prevents mutation execution if the actor is null or undefined. Ensure the mutation uses the authenticated actor (not the anonymous actor) and that the actor reference is not stale. Add error handling to catch and surface actor-related errors with user-friendly messages (e.g., 'Connection failed. Please try again.')."
+        }
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "summary": "Show 'Prefer women captain only' toggle on RiderBooking page only for female riders, hiding it for male and other-gender riders",
+      "acceptanceCriteria": [
+        "The 'Prefer women captain only' toggle is visible only when the logged-in rider's gender is Female.",
+        "Male and Other-gender riders do not see the preference toggle.",
+        "When `preferWomenCaptain` is `true`, the backend captain-matching logic only assigns a captain whose gender is Female.",
+        "When `preferWomenCaptain` is `false` or absent, the backend assigns any available captain regardless of gender.",
+        "Existing trips and bookings are unaffected by this change."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/RiderBooking.tsx",
+          "operation": "modify",
+          "description": "Fetch the rider's profile using the `useGetRiderProfile` query hook. Conditionally render the 'Prefer women captain only' toggle only when the rider's gender field is 'female'. Hide the toggle for male and other-gender riders. Ensure the `preferWomenCaptain` field is included in the booking request payload when the toggle is visible and checked. Default `preferWomenCaptain` to false when the toggle is hidden. Add a tooltip or help text explaining the safety feature for female riders when the toggle is visible."
+        }
+      ]
+    },
+    {
+      "id": "REQ-43",
+      "summary": "Update Landing page and other components to reflect that both men and women can become captains, while preserving the women-rider safety feature messaging",
+      "acceptanceCriteria": [
+        "No visible text on the Landing page or other pages describes captain registration as restricted to women.",
+        "Marketing copy accurately reflects that all genders are welcome as captains.",
+        "The women-rider safety feature (choosing a female captain) is still mentioned positively without implying captains are women-only."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Landing.tsx",
+          "operation": "modify",
+          "description": "Update all copy and headings that describe captains as 'women only' or 'women first'. Replace with gender-neutral language such as 'Become a Radigo captain' or 'Drive with Radigo — open to all'. Retain positive messaging about the women-rider safety feature (e.g., 'Female riders can request a female captain for added safety and comfort') without implying captains are restricted to women. Review hero section, feature cards, and call-to-action buttons to ensure consistent gender-neutral messaging."
+        },
+        {
+          "path": "frontend/src/components/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Review the AppLayout header navigation links and any promotional banners or announcements. Remove or update any text that references women-only captain registration. Ensure navigation labels and tooltips are gender-neutral."
+        }
+      ]
+    }
+  ]
+}
